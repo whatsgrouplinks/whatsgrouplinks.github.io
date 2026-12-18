@@ -32,12 +32,16 @@
 <script>(function(){function tick(){try{var now=new Date();var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}var d=now.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});var t=now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true});var el=document.getElementById("live-clock");if(el)el.textContent=d+" | "+t+(tz?" ("+tz+")":"");}catch(e){}}tick();setInterval(tick,1000);})();</script>
 <div class="container"><div class="form-card"><div class="crumb"><a href="index.html">Home</a> / Contact</div>
 <h2>Contact Us</h2><p class="sub">Questions, broken links, or takedown requests — send us a message and we will get back to you.</p>
-<form onsubmit="event.preventDefault();this.innerHTML='<p>Thank you! Your message has been received.</p>'">
-<label>Your name</label><input required>
-<label>Your email</label><input type="email" required>
-<label>Subject</label><select><option>General question</option><option>Report a broken link</option><option>Remove my group</option><option>Advertising</option><option>Other</option></select>
-<label>Message</label><textarea required></textarea>
-<button type="submit">Send Message</button></form></div></div><footer><div class="fgrid">
+<form id="contact-form">
+<label>Your name</label><input id="c-name" required>
+<label>Your email</label><input id="c-email" type="email" required>
+<label>Subject</label><select id="c-subject"><option>General question</option><option>Report a broken link</option><option>Remove my group</option><option>Advertising</option><option>Other</option></select>
+<label>Message</label><textarea id="c-msg" required></textarea>
+<div id="contact-status" style="display:none;font-size:15px;margin:12px 0;font-weight:bold"></div>
+<button type="submit" id="contact-btn">Send Message</button></form>
+<script>
+document.getElementById('contact-form').addEventListener('submit',function(e){e.preventDefault();var f=this,b=document.getElementById('contact-btn'),st=document.getElementById('contact-status');b.disabled=true;b.textContent='Sending...';st.style.display='block';st.style.color='#555';st.textContent='Sending...';fetch('https://formsubmit.co/ajax/balochaiza47@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'WhatsGroupLinks contact: '+document.getElementById('c-subject').value,_template:'table',name:document.getElementById('c-name').value.trim(),email:document.getElementById('c-email').value.trim(),subject:document.getElementById('c-subject').value,message:document.getElementById('c-msg').value.trim()})}).then(function(r){return r.json();}).then(function(d){if(d&&(d.success===true||d.success==='true')){f.innerHTML='<p>Thank you! Your message has been received.</p>';}else{throw new Error('x');}}).catch(function(){b.disabled=false;b.textContent='Send Message';st.style.color='#d32f2f';st.textContent='Sorry, sending failed. Please try again.';});});
+</script></div></div><footer><div class="fgrid">
 <div><h4>WhatsGroupLinks</h4><p style="font-size:14px;color:#aaa">The fastest way to discover and join active WhatsApp groups across every topic and country. Every listing is reviewed before publishing.</p></div>
 <div><h4>Explore</h4><a href="index.html">Home</a><a href="categories.html">All Categories</a><a href="blog.html">Guides & Tips</a><a href="submit.html">Submit a Group</a></div>
 <div><h4>Company</h4><a href="about.html">About Us</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></div>

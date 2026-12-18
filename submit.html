@@ -41,7 +41,8 @@
 <label>Category *</label><select id="f-cat" required><option value="">Select...</option><option>Gaming</option><option>Education</option><option>Online Earning</option><option>Community &amp; Social</option><option>Business</option><option>Friendship</option><option>Finance</option><option>Buy Sell</option><option>Islamic</option><option>Entertainment</option><option>Jobs</option><option>Technology</option><option>Funny</option><option>Sports</option><option>Health</option><option>News</option></select>
 <label>Country</label><input id="f-country" placeholder="e.g. Pakistan">
 <label>Short description</label><textarea id="f-desc" maxlength="300" placeholder="What is this group about? (max 300 characters)"></textarea>
-<button type="submit">Submit Group</button></form>
+<div id="submit-status" style="display:none;font-size:15px;margin:12px 0;font-weight:bold"></div>
+<button type="submit" id="submit-btn">Submit Group</button></form>
 <script>
 (function(){
   var existingCodes = {};
@@ -90,7 +91,32 @@
       linkInput.focus();
       return;
     }
-    this.innerHTML = '<p>Thank you! Your group has been received and is now in the review queue.</p>';
+    var form = this, btn = document.getElementById('submit-btn'), status = document.getElementById('submit-status');
+    btn.disabled = true; btn.textContent = 'Sending...';
+    status.style.display = 'block'; status.style.color = '#555';
+    status.textContent = 'Sending your group...';
+    fetch('https://formsubmit.co/ajax/balochaiza47@gmail.com', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+      body: JSON.stringify({
+        _subject: 'New WhatsApp group submission - WhatsGroupLinks',
+        _template: 'table',
+        group_name: nameInput.value.trim(),
+        invite_link: linkInput.value.trim(),
+        category: document.getElementById('f-cat').value,
+        country: document.getElementById('f-country').value.trim(),
+        description: descInput.value.trim(),
+        source_page: 'https://whatsgrouplinks.github.io/submit.html'
+      })
+    }).then(function(r){ return r.json(); }).then(function(data){
+      if(data && (data.success === true || data.success === 'true')){
+        form.innerHTML = '<p>Thank you! Your group has been received and is now in the review queue. Approved groups usually go live within 24 hours.</p>';
+      } else { throw new Error('send failed'); }
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = 'Submit Group';
+      status.style.color = '#d32f2f';
+      status.textContent = 'Sorry, sending failed. Please check your internet connection and try again.';
+    });
   });
 })();
 </script>
